@@ -81,7 +81,7 @@ logging:
             enable: true
 
 jwt:
-  secretKey: RDrloZ1Rz7vkPjnnLG3VrG+KmkXQbbHvrKlrYfwPgCM=
+  secretKey: GYonCOjNpYgxUMLqBXmX+aqn9WEvK1OoWRPxaBF0Exs=
   expirationMs: 3600000  # Token expiration in milliseconds (1 hour)
   refreshExpirationMs: 86400000  # Refresh token expiration (24 hours)
 
