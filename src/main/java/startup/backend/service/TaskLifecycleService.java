@@ -2,6 +2,7 @@ package startup.backend.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import startup.backend.Exception.TaskLifecycleException;
 import startup.backend.entity.Task;
 import startup.backend.enums.TaskStatus;
 import startup.backend.repository.TaskRepository;
@@ -19,7 +20,8 @@ public class TaskLifecycleService {
     public void changeStatus(Task task, TaskStatus newStatus) {
 
         if (task.getStatus() == TaskStatus.CLOSED) {
-            throw new IllegalStateException("Closed task cannot be modified");
+
+            throw TaskLifecycleException.taskAlreadyClosed("Closed task cannot be modified");
         }
 
         validateTransition(task.getStatus(), newStatus);
@@ -37,7 +39,8 @@ public class TaskLifecycleService {
     public void assignTask(Task task, Long userId) {
 
         if (task.getStatus() == TaskStatus.CLOSED) {
-            throw new IllegalStateException("Cannot assign a CLOSED task");
+
+            throw TaskLifecycleException.taskAlreadyClosed("Cannot assign a CLOSED task");
         }
 
         task.setAssignedTo(userId);
@@ -65,18 +68,16 @@ public class TaskLifecycleService {
         };
 
         if (!valid) {
-            throw new IllegalArgumentException(
-                    "Invalid status transition: " + current + " -> " + target
-            );
+
+            throw TaskLifecycleException.invalidStatusTransition(current, target);
         }
     }
 
     private void validateChildrenClosed(Long parentId) {
 
         if (hasOpenDescendants(parentId)) {
-            throw new IllegalStateException(
-                    "Parent task cannot be CLOSED until ALL subtasks are CLOSED"
-            );
+
+            throw TaskLifecycleException.parentHasOpenDescendants();
         }
     }
 
@@ -101,4 +102,3 @@ public class TaskLifecycleService {
     }
 
 }
-
